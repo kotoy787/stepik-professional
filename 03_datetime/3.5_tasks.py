@@ -136,3 +136,72 @@ if len(people) == 1:
     print(min_date.strftime("%d.%m.%Y"), people[0])
 else:
     print(min_date.strftime("%d.%m.%Y"), len(people))
+    
+
+# =============================================================================
+# Задача 6: Самые частые дни рождения
+# Описание: Считаем количество сотрудников, родившихся в один и тот же день.
+# people[dt] = people.get(dt, 0) + 1 — накапливаем счётчик для каждой даты.
+# max_dates = max(people.values()) — находим максимальную частоту появления.
+# sorted(people.items()) — сортируем даты по возрастанию для корректного вывода.
+# Выводим все даты, у которых частота совпадает с максимальной.
+# =============================================================================
+from datetime import datetime
+
+n = int(input())
+people = {}
+
+for _ in range(n):
+    employee, birthday = input().rsplit(" ", 1)
+    dt = datetime.strptime(birthday, "%d.%m.%Y")
+    people[dt] = people.get(dt, 0) + 1
+    
+max_dates = max(people.values())
+for birthday, count in sorted(people.items()):
+    if count == max_dates:
+        print(birthday.strftime("%d.%m.%Y"))
+
+
+# =============================================================================
+# Задача 7: Ближайший день рождения (и самый молодой из них)
+# Описание: Находим сотрудников, у которых день рождения в течение следующих 8 дней.
+# age = today.year - birth.year ... — корректно вычисляем возраст.
+# bday = birth.replace(year=today.year) — переносим дату рождения на текущий год.
+# if bday < today: bday = bday.replace(year=today.year + 1) — если день рождения уже прошёл,
+# берём следующий год, чтобы найти ближайший будущий праздник.
+# if today < bday < (today + timedelta(days=8)) — фильтр по интервалу 8 дней.
+# youngest = min(candidates, key=lambda x: x[1]) — выбираем самого молодого среди кандидатов.
+# Если кандидатов нет, выводим сообщение об отсутствии планируемых дней рождения.
+# =============================================================================
+from datetime import datetime, timedelta
+
+today = datetime.strptime(input(), "%d.%m.%Y")
+n = int(input())
+peoples = {}
+
+for _ in range(n):
+    employee, date = input().rsplit(" ", 1)
+    birth = datetime.strptime(date, "%d.%m.%Y")
+    
+    age = today.year - birth.year
+    if (today.month, today.day) < (birth.month, birth.day):
+        age -= 1
+        
+    peoples[employee] = [age, birth]
+    
+candidates = []
+for people, info in peoples.items():
+    birth = info[1]
+    
+    bday = birth.replace(year=today.year)
+    if bday < today:
+        bday = bday.replace(year=today.year + 1)
+    
+    if today < bday < (today + timedelta(days=8)):
+        candidates.append((people, info[0]))
+        
+if candidates:
+    youngest = min(candidates, key=lambda x: x[1])
+    print(youngest[0])
+else:
+    print("Дни рождения не планируются")
