@@ -205,3 +205,58 @@ if candidates:
     print(youngest[0])
 else:
     print("Дни рождения не планируются")
+    
+    
+# =============================================================================
+# Задача 8: FAKE NEWS (До выхода курса осталось...)
+# Раздел 3.5 (решение задач с датами).
+# Описание: На вход подаётся текущая дата и время. Нужно вывести, сколько времени
+# осталось до выхода курса (08.11.2022 12:00). Если дата >= 08.11.2022 12:00 —
+# вывести "Курс уже вышел!".
+# Используется: strptime, datetime, timedelta, choose_plural (склонения),
+# diff.days, diff.seconds // 3600, (diff.seconds % 3600) // 60.
+# =============================================================================
+from datetime import datetime
+
+def choose_plural(amount, declensions):
+    if 11 <= amount % 100 <= 14:
+        return f"{amount} {declensions[2]}"
+    
+    last_digit = amount % 10
+    
+    if last_digit == 1:
+        return f"{amount} {declensions[0]}"
+    elif 2 <= last_digit <= 4:
+        return f"{amount} {declensions[1]}"
+    else:
+        return f"{amount} {declensions[2]}"
+    
+release = datetime(2022, 11, 8, 12)
+today = datetime.strptime(input(), "%d.%m.%Y %H:%M")
+
+if today >= release:
+    print("Курс уже вышел!")
+else:
+    diff = release - today
+    days = diff.days
+    hours = diff.seconds // 3600
+    minutes = (diff.seconds % 3600) // 60
+    
+    day_str = choose_plural(days, ("день", "дня", "дней"))
+    hour_str = choose_plural(hours, ("час", "часа", "часов"))
+    minute_str = choose_plural(minutes, ("минута", "минуты", "минут"))
+                               
+    if days > 0:
+        if hours > 0:
+            print(f"До выхода курса осталось: {day_str} и {hour_str}")
+        else:
+            print(f"До выхода курса осталось: {day_str}")
+    else:
+        if hours > 0:
+            if minutes > 0:
+                print(f"До выхода курса осталось: {hour_str} и {minute_str}")
+            else:
+                print(f"До выхода курса осталось: {hour_str}")
+        else:
+            print(f"До выхода курса осталось: {minute_str}")
+                  

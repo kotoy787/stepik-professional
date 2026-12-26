@@ -145,3 +145,23 @@ def is_available_date(booked_dates, date_for_booking):
         if not (end < booked_start or booked_end < start):
             return False  # Пересечение есть — бронировать нельзя
     return True  # Все периоды проверены — бронировать можно
+
+
+# =============================================================================
+# Задача 8: Дневник космонавта
+# Раздел 3.3 (datetime).
+# Описание: В файле diary.txt хранятся отчёты космонавта, разделённые пустой строкой.
+# Каждая запись начинается с даты и времени в формате DD.MM.YYYY; HH:MM.
+# Нужно вывести записи в хронологическом порядке.
+# Используется: read(), split("\n\n"), strptime, sort(key=...), join.
+# =============================================================================
+from datetime import datetime
+
+with open("diary.txt", "r", encoding="utf-8") as file:
+    text = file.read()
+
+entries = text.strip().split("\n\n")
+
+entries.sort(key=lambda entry: datetime.strptime(entry.split("\n")[0], "%d.%m.%Y; %H:%M"))
+
+print("\n\n".join(entries))

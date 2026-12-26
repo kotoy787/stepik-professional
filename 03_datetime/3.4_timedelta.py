@@ -103,3 +103,65 @@ dt = datetime.strptime(input(), "%d.%m.%Y")
 for i in range(2, 12):
     print(dt.strftime("%d.%m.%Y"))
     dt += timedelta(days=i)
+    
+    
+# =============================================================================
+# Задача 8: Количество дней между соседними датами
+# Описание: На вход подаётся строка с датами через пробел. Нужно вывести список
+# неотрицательных чисел — количество дней между соседними датами.
+# Если дат меньше двух — вывести пустой список.
+# Используется: strptime, list comprehension, abs(), range(len(dates) - 1), .days.
+# =============================================================================
+from datetime import datetime, timedelta
+
+dates = [datetime.strptime(date, "%d.%m.%Y") for date in input().split()]
+
+if len(dates) < 2:
+    print([])
+else:
+    res = [abs((dates[i + 1] - dates[i]).days) for i in range(len(dates) - 1)]
+    print(res)
+
+
+# =============================================================================
+# Задача 9: Заполнение пропущенных дат (fill_up_missing_dates)
+# Описание: Принимает список строк с датами. Возвращает список всех дат
+# в диапазоне от минимальной до максимальной включительно (с шагом 1 день).
+# Используется: strptime, min(), max(), while, timedelta(days=1), strftime.
+# =============================================================================
+from datetime import datetime, timedelta
+
+def fill_up_missing_dates(dates):
+    dt = [datetime.strptime(date, "%d.%m.%Y") for date in dates]
+    start = min(dt)
+    end = max(dt)
+    res = []
+    
+    current = start 
+    while current <= end:
+        res.append(current.strftime("%d.%m.%Y"))
+        current += timedelta(days=1)
+        
+    return res
+
+
+# =============================================================================
+# Задача 10: Интервалы занятий (45 минут + 10 минут перерыв)
+# Описание: На вход подаётся время начала и конца (HH:MM).
+# Нужно вывести все 45-минутные интервалы, которые помещаются в этот диапазон,
+# с 10-минутным перерывом между ними.
+# Используется: strptime, timedelta(minutes=45/10), while, strftime("%H:%M").
+# =============================================================================
+from datetime import datetime, time, timedelta
+
+start = datetime.strptime(input(), "%H:%M")
+end = datetime.strptime(input(), "%H:%M")
+
+duration = timedelta(minutes=45)
+break_time = timedelta(minutes=10)
+step = duration + break_time
+
+current = start
+while current + duration <= end:
+    print(f"{current.strftime('%H:%M')} - {(current + duration).strftime('%H:%M')}")
+    current += step
