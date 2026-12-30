@@ -127,3 +127,107 @@ def csv_columns(filename):
                 result[key] = result.get(key, []) + [value]
         
         return result
+    
+
+# =============================================================================
+# Задача 7: Популярные домены
+# Описание: Читаем data.csv (имя, фамилия, email). Пропускаем строки без @
+# (заголовок). Для каждого email берём домен (split("@")[1]) и считаем частоту
+# через counts.get(domain, 0) + 1. Сортируем по (count, domain) — по возрастанию
+# количества, при равенстве — по алфавиту. Записываем в domain_usage.csv.
+# =============================================================================
+import csv
+
+with open('data.csv', 'r', encoding='utf-8', newline='') as csv_file, \
+    open('domain_usage.csv', 'w', encoding='utf-8', newline='') as file:
+    rows = csv.reader(csv_file)
+    
+    counts = {}
+    for name, surname, email in rows:
+        if '@' not in email:
+            continue
+        domain = email.split("@")[1]
+        counts[domain] = counts.get(domain, 0) + 1
+    
+    writer = csv.writer(file)
+    writer.writerow(['domain', 'count'])
+    for domain, count in sorted(counts.items(), key=lambda item: (item[1], item[0])):
+        writer.writerow([domain, count])
+
+
+# =============================================================================
+# Задача 8: Wi-Fi Москвы
+# Описание: Читаем wifi.csv через DictReader (delimiter=";").
+# Суммируем количество точек доступа по районам: res[district] = res.get(...) + int(count).
+# Сортируем по (-count, district) — по убыванию количества, при равенстве по алфавиту.
+# =============================================================================
+import csv
+
+with open('wifi.csv', 'r', encoding='utf-8', newline='') as file:
+    rows = csv.DictReader(file, delimiter=";")
+    res = {}
+    
+    for row in rows:
+        district = row['district']
+        count = int(row['number_of_access_points'])
+        res[district] = res.get(district, 0) + count
+        
+    for district, count in sorted(res.items(), key=lambda item: (-item[1], item[0])):
+        print(f"{district}: {count}")
+
+
+# =============================================================================
+# Задача 9: Последний день на «Титанике»
+# Описание: Читаем titanic.csv. Для каждого пассажира проверяем:
+# survived == "1" и float(age) < 18 (float, потому что возраст бывает дробным).
+# Разделяем на males и females, сохраняя порядок чтения (append).
+# Выводим сначала мужчин, потом женщин.
+# =============================================================================
+import csv
+
+with open('titanic.csv', 'r', encoding='utf-8', newline='') as file:
+    rows = csv.DictReader(file, delimiter=";")
+    
+    males = []
+    females = []
+    
+    for row in rows:
+        if row['survived'] == "1" and float(row['age']) < 18:
+            if row['sex'] == 'male':
+                males.append(row['name'])
+            else:
+                females.append(row['name'])
+                
+    for name in males:
+        print(name)
+    for name in females:
+        print(name)
+
+
+# =============================================================================
+# Задача 10: Лог с самой свежей датой по email
+# Описание: Читаем name_log.csv, пропускаем заголовок (del rows[0]).
+# Для каждого email храним (dt, name). Если дата новее — обновляем.
+# Сортируем по email (item[0]) и записываем в new_name_log.csv.
+# =============================================================================
+from datetime import datetime
+import csv
+
+with open('name_log.csv', 'r', encoding='utf-8', newline='') as csv_file, \
+     open('new_name_log.csv', 'w', encoding='utf-8', newline='') as file:
+    rows = list(csv.reader(csv_file))
+    del rows[0]
+    
+    logs = {}
+    
+    for name, email, dt_str in rows:
+        dt = datetime.strptime(dt_str, "%d/%m/%Y %H:%M")
+        
+        if email not in logs or dt > logs[email][0]:
+            logs[email] = (dt, name)
+        
+    writer = csv.writer(file)
+    writer.writerow(['username', 'email', 'dtime'])
+    
+    for email, (dt, name) in sorted(logs.items(), key=lambda item: item[0]):
+        writer.writerow([name, email, dt.strftime("%d/%m/%Y %H:%M")])
