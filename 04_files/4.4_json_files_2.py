@@ -13,6 +13,11 @@
 8. Группировка данных в словарь (setdefault)
 9. Фильтрация и сортировка словарей
 10. Сравнение дат/времени через time
+11. Чтение CSV-файлов с разделителем ';' через csv.DictReader
+12. Построение вложенных словарей (административный округ → район → список)
+13. Сохранение исходного порядка элементов при группировке
+14. Запись вложенной структуры в JSON-файл с параметрами ensure_ascii=False, indent=3
+15. Работа с кодировкой UTF-8 при чтении и записи файлов
 '''
 
 # =============================================================================
@@ -125,8 +130,67 @@ for key, value in data.items():
         print(f"{key}: {', '.join(map(str, value))}")
     else:
         print(f"{key}: {value}")
+        
+        
+# =============================================================================
+# Задача 7: Преобразование элементов списка по типу
+# Описание: Читаем data.json (список). Для каждого элемента: None — пропустить,
+# bool — инвертировать, int — +1, str — добавить "!", list — продублировать,
+# dict — добавить {"newkey": None}. Пишем результат в updated_data.json.
+# =============================================================================
+import json
+
+with open('data.json', 'r', encoding='utf-8') as file, \
+     open('updated_data.json', 'w', encoding='utf-8') as json_file:
+    data = json.load(file)
+
+    result = []
+
+    for item in data:
+        if item is None:
+            continue
+        elif isinstance(item, bool):
+            result.append(not item)
+        elif isinstance(item, int):
+            result.append(item + 1)
+        elif isinstance(item, str):
+            result.append(item + "!")
+        elif isinstance(item, list):
+            result.append(item * 2)
+        elif isinstance(item, dict):
+            result.append(item | {"newkey": None})
+
+    json.dump(result, json_file)
 
 
+# =============================================================================
+# Задача 9: Выравнивание ключей в списке словарей
+# Описание: Читаем people.json (список словарей с разными наборами ключей).
+# Собираем все ключи в порядке первого появления (list + set), затем каждому
+# словарю добавляем недостающие через setdefault(key, None).
+# Пишем в updated_people.json (ensure_ascii=False, indent=3).
+# =============================================================================
+import json
+
+with open('people.json', 'r', encoding='utf-8') as json_input_file, \
+     open('updated_people.json', 'w', encoding='utf-8') as json_output_file:
+    data = json.load(json_input_file)
+
+    all_keys = []
+    seen = set()
+    for item in data:
+        for key in item.keys():
+            if key not in seen:
+                seen.add(key)
+                all_keys.append(key)
+
+    for item in data:
+        for key in all_keys:
+            item.setdefault(key, None)
+
+    json.dump(data, json_output_file, ensure_ascii=False, indent=3)
+    
+    
 # =============================================================================
 # Задача 10: Группировка стран по религии
 # Описание: Читаем countries.json (список словарей). Собираем res:
@@ -146,6 +210,36 @@ with open('countries.json', 'r') as file, \
     
     json.dump(res, json_file, indent=3)
 
+
+# =============================================================================
+# Задача 11: Группировка спортивных площадок по округам и районам
+# Описание: Читаем playgrounds.csv (разделитель ';'). Собираем вложенный словарь
+# admareas: адм. округ → район → список адресов (с сохранением исходного порядка).
+# Записываем результат в addresses.json (ensure_ascii=False, indent=3).
+# =============================================================================
+import json, csv
+
+with open('playgrounds.csv', 'r', encoding='utf-8', newline='') as csv_file, \
+     open('addresses.json', 'w', encoding='utf-8') as json_output_file:
+    rows = csv.DictReader(csv_file, delimiter=";")
+
+    admareas = {}
+
+    for row in rows:
+        admarea = row['AdmArea']
+        district = row['District']
+        address = row['Address']
+
+        if admarea not in admareas:
+            admareas[admarea] = {}
+
+        if district not in admareas[admarea]:
+            admareas[admarea][district] = []
+
+        admareas[admarea][district].append(address)
+
+    json.dump(admareas, json_output_file, ensure_ascii=False, indent=3)
+    
 
 # =============================================================================
 # Задача 12: JSON → CSV с фильтрацией и сортировкой
@@ -198,3 +292,33 @@ with open('pools.json', 'r', encoding='utf-8') as file:
     
     print(f"{best['DimensionsSummer']['Length']}x{best['DimensionsSummer']['Width']}")
     print(best['Address'])
+    
+    
+# =============================================================================
+# Задача 15: Район и сеть с максимумом заведений
+# Описание: Читаем food_services.json (список заведений). Считаем places:
+# район → число заведений. Считаем network_counts: сеть → число заведений
+# только для IsNetObject == "да" (название сети — OperatingCompany).
+# Выводим "район <район>: <кол-во>" и "<сеть>: <кол-во>".
+# =============================================================================
+import json
+
+with open('food_services.json', 'r', encoding='utf-8') as json_input_file:
+    data = json.load(json_input_file)
+
+    places = {}
+    network_counts = {}
+
+    for item in data:
+        district = item['District']
+        places[district] = places.get(district, 0) + 1
+
+        if item['IsNetObject'] == 'да':
+            company = item['OperatingCompany']
+            network_counts[company] = network_counts.get(company, 0) + 1
+
+    best_district = max(places, key=lambda key: places[key])
+    best_network = max(network_counts, key=lambda key: network_counts[key])
+
+    print(f"район {best_district}: {places[best_district]}")
+    print(f"{best_network}: {network_counts[best_network]}")
